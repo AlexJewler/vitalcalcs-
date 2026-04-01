@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Running Pace Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate your running pace, finish time, or distance. Works for 5K, 10K, half marathon, and marathon.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/running-pace-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.row input{margin-bottom:0}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+small{font-size:.75rem;color:#94a3b8}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>Running Pace Calculator</h1>
+  <p class="subtitle">Enter any two values — pace, distance, or time — and get the third.</p>
+  <div class="card">
+    <label>Distance (miles)</label>
+    <input type="number" id="distance" placeholder="e.g. 3.1 for 5K" step="0.01" min="0">
+    <label>Finish Time</label>
+    <div class="row">
+      <div><small>Hours</small><input type="number" id="hours" placeholder="0" min="0"></div>
+      <div><small>Minutes</small><input type="number" id="minutes" placeholder="30" min="0" max="59"></div>
+      <div><small>Seconds</small><input type="number" id="seconds" placeholder="0" min="0" max="59"></div>
+    </div>
+    <label>Pace (min/mile) — leave blank to calculate</label>
+    <input type="number" id="pace" placeholder="e.g. 9.5 for 9:30/mile" step="0.01" min="0">
+    <button onclick="calculate()">Calculate</button>
+    <div class="result" id="result">
+      <h3>Your Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+      <p id="r3"></p>
+      <p id="r4"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">Common race distances</h2>
+    <p>5K = 3.107 miles. 10K = 6.214 miles. Half marathon = 13.1 miles. Full marathon = 26.2 miles.</p>
+    <br>
+    <p>To calculate pace, enter your distance and finish time and leave pace blank. To calculate finish time, enter distance and pace and leave time blank.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function formatTime(totalSeconds){
+  const h=Math.floor(totalSeconds/3600);
+  const m=Math.floor((totalSeconds%3600)/60);
+  const s=Math.round(totalSeconds%60);
+  if(h>0) return h+'h '+m+'m '+s+'s';
+  return m+'m '+s+'s';
+}
+function calculate(){
+  const distance=parseFloat(document.getElementById('distance').value)||0;
+  const h=parseFloat(document.getElementById('hours').value)||0;
+  const m=parseFloat(document.getElementById('minutes').value)||0;
+  const s=parseFloat(document.getElementById('seconds').value)||0;
+  const paceInput=parseFloat(document.getElementById('pace').value)||0;
+  const totalSecs=h*3600+m*60+s;
+  let pace,finishSecs,dist;
+  if(distance&&totalSecs&&!paceInput){
+    pace=totalSecs/60/distance;
+    const pm=Math.floor(pace);
+    const ps=Math.round((pace-pm)*60);
+    document.getElementById('r1').textContent='Pace: '+pm+':'+String(ps).padStart(2,'0')+' per mile';
+    document.getElementById('r2').textContent='Speed: '+(distance/(totalSecs/3600)).toFixed(2)+' mph';
+    document.getElementById('r3').textContent='Distance: '+distance+' miles';
+    document.getElementById('r4').textContent='Finish Time: '+formatTime(totalSecs);
+  } else if(distance&&paceInput&&!totalSecs){
+    finishSecs=paceInput*60*distance;
+    document.getElementById('r1').textContent='Finish Time: '+formatTime(finishSecs);
+    document.getElementById('r2').textContent='Pace: '+Math.floor(paceInput)+':'+String(Math.round((paceInput%1)*60)).padStart(2,'0')+' per mile';
+    document.getElementById('r3').textContent='Distance: '+distance+' miles';
+    document.getElementById('r4').textContent='';
+  } else if(totalSecs&&paceInput&&!distance){
+    dist=(totalSecs/60/paceInput).toFixed(2);
+    document.getElementById('r1').textContent='Distance: '+dist+' miles';
+    document.getElementById('r2').textContent='Finish Time: '+formatTime(totalSecs);
+    document.getElementById('r3').textContent='Pace: '+Math.floor(paceInput)+':'+String(Math.round((paceInput%1)*60)).padStart(2,'0')+' per mile';
+    document.getElementById('r4').textContent='';
+  } else {
+    alert('Enter any two of: distance, time, or pace.');return;
+  }
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

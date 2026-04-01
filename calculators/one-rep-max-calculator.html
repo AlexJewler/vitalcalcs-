@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Rep Max Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate your one rep max (1RM) using the Epley formula. Great for bench press, squat, and deadlift.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/one-rep-max-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+table{width:100%;border-collapse:collapse;margin-top:.75rem;font-size:.9rem}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f0fdf9;color:#0D9488;font-weight:600}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>One Rep Max Calculator</h1>
+  <p class="subtitle">Estimate your maximum lift weight using the Epley formula — no max-effort set required.</p>
+  <div class="card">
+    <label for="weight">Weight Lifted</label>
+    <input type="number" id="weight" placeholder="e.g. 225" min="1">
+    <label for="unit">Unit</label>
+    <select id="unit"><option value="lbs">lbs</option><option value="kg">kg</option></select>
+    <label for="reps">Reps Performed</label>
+    <input type="number" id="reps" placeholder="e.g. 5" min="1" max="20">
+    <button onclick="calculate()">Calculate 1RM</button>
+    <div class="result" id="result">
+      <h3>Estimated 1RM</h3>
+      <p id="r1"></p>
+      <p style="margin-top:.75rem;font-weight:600;color:#475569">Training percentages:</p>
+      <table id="table"></table>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">About the Epley formula</h2>
+    <p>The Epley formula estimates your one rep max as: weight × (1 + reps / 30). It is most accurate when performed with 1 to 10 reps. Beyond 10 reps the estimate becomes less reliable.</p>
+    <br>
+    <p>Use your 1RM to set training weights. Most lifters train at 70 to 85% of their 1RM for hypertrophy and 85 to 95% for strength.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function calculate(){
+  const w=parseFloat(document.getElementById('weight').value);
+  const r=parseFloat(document.getElementById('reps').value);
+  const unit=document.getElementById('unit').value;
+  if(!w||!r){alert('Please enter weight and reps.');return;}
+  const orm=Math.round(w*(1+r/30));
+  document.getElementById('r1').textContent='Estimated 1RM: '+orm+' '+unit;
+  const pcts=[100,95,90,85,80,75,70,65,60];
+  const labels=['1','2','3','4','6','8','10','12','15'];
+  let rows='<tr><th>% of 1RM</th><th>Weight ('+unit+')</th><th>~Reps</th></tr>';
+  pcts.forEach((p,i)=>{
+    rows+='<tr><td>'+p+'%</td><td>'+Math.round(orm*p/100)+'</td><td>'+labels[i]+'</td></tr>';
+  });
+  document.getElementById('table').innerHTML=rows;
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

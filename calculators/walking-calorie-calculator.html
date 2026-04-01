@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walking Calorie Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate how many calories you burn walking based on your weight, pace, and distance.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/walking-calorie-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>Walking Calorie Calculator</h1>
+  <p class="subtitle">See how many calories you burn on your walk based on weight, pace, and distance.</p>
+  <div class="card">
+    <label for="weight">Your Weight</label>
+    <input type="number" id="weight" placeholder="e.g. 160" min="50" max="500">
+    <label for="unit">Unit</label>
+    <select id="unit"><option value="lbs">lbs</option><option value="kg">kg</option></select>
+    <label for="pace">Walking Pace</label>
+    <select id="pace">
+      <option value="2.0">Slow (2.0 mph)</option>
+      <option value="2.5">Leisurely (2.5 mph)</option>
+      <option value="3.0" selected>Moderate (3.0 mph)</option>
+      <option value="3.5">Brisk (3.5 mph)</option>
+      <option value="4.0">Fast (4.0 mph)</option>
+      <option value="4.5">Very Fast (4.5 mph)</option>
+    </select>
+    <label for="distance">Distance (miles)</label>
+    <input type="number" id="distance" placeholder="e.g. 1.5" step="0.1" min="0.1">
+    <button onclick="calculate()">Calculate Calories</button>
+    <div class="result" id="result">
+      <h3>Your Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+      <p id="r3"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">How are walking calories calculated?</h2>
+    <p>This calculator uses MET (metabolic equivalent of task) values for different walking speeds. The formula multiplies your weight in kg by the MET value and the duration of your walk in hours.</p>
+    <br>
+    <p>A 30-minute brisk walk burns roughly 150 to 200 calories for most adults. Walking more steps each day is one of the most sustainable ways to manage weight long term.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+const metValues={'2.0':2.5,'2.5':2.8,'3.0':3.5,'3.5':4.3,'4.0':5.0,'4.5':6.3};
+function calculate(){
+  let weight=parseFloat(document.getElementById('weight').value);
+  const unit=document.getElementById('unit').value;
+  const pace=document.getElementById('pace').value;
+  const distance=parseFloat(document.getElementById('distance').value);
+  if(!weight||!distance){alert('Please fill in all fields.');return;}
+  if(unit==='lbs') weight=weight*0.453592;
+  const speed=parseFloat(pace);
+  const hours=distance/speed;
+  const met=metValues[pace];
+  const calories=Math.round(met*weight*hours);
+  const minutes=Math.round(hours*60);
+  document.getElementById('r1').textContent='Calories Burned: ~'+calories+' kcal';
+  document.getElementById('r2').textContent='Walk Duration: ~'+minutes+' minutes';
+  document.getElementById('r3').textContent='Distance: '+distance+' miles at '+pace+' mph';
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

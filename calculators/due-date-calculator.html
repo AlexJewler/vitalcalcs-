@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Due Date Calculator | VitalCalcs</title>
+<meta name="description" content="Calculate your estimated due date based on your last menstrual period or conception date.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/due-date-calculator.html">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+  header { background: #0D9488; padding: 16px 24px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle { color: #64748b; margin-bottom: 32px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  label { display: block; font-weight: 500; margin-bottom: 6px; margin-top: 16px; }
+  input, select { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  button { margin-top: 24px; width: 100%; background: #0D9488; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0f766e; }
+  .result { display: none; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .result h2 { font-size: 1.1rem; color: #0D9488; margin-bottom: 8px; }
+  .big { font-size: 1.8rem; font-weight: 700; color: #0D9488; }
+  .sub { color: #475569; margin-top: 6px; line-height: 1.6; }
+  .info { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .info h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+  .info p { color: #475569; line-height: 1.6; margin-bottom: 8px; }
+  .disclaimer { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><a href="/index.html">💚 VitalCalcs</a></header>
+<div class="container">
+  <h1>Due Date Calculator</h1>
+  <p class="subtitle">Estimate your baby's due date from your last menstrual period.</p>
+  <div class="card">
+    <label>Method</label>
+    <select id="method" onchange="toggleMethod()">
+      <option value="lmp">Last Menstrual Period (LMP)</option>
+      <option value="conception">Conception date</option>
+    </select>
+    <div id="lmpDiv">
+      <label>First day of last period</label>
+      <input type="date" id="lmpDate">
+      <label>Average cycle length (days)</label>
+      <input type="number" id="cycleLen" value="28" min="21" max="45">
+    </div>
+    <div id="conceptionDiv" style="display:none">
+      <label>Conception date</label>
+      <input type="date" id="conceptionDate">
+    </div>
+    <button onclick="calculate()">Calculate Due Date</button>
+    <div class="result" id="result">
+      <h2>Estimated Due Date</h2>
+      <div class="big" id="dueDate"></div>
+      <p class="sub" id="weeksAlong"></p>
+      <p class="sub" id="trimester"></p>
+    </div>
+  </div>
+  <div class="info">
+    <h2>How Due Dates Are Calculated</h2>
+    <p>The standard method (Naegele's rule) adds 280 days (40 weeks) to the first day of your last menstrual period. This assumes a 28-day cycle.</p>
+    <p>Only about 5% of babies are born on their exact due date. The normal range is 38 to 42 weeks. Your doctor may adjust the estimate with an ultrasound.</p>
+    <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+  </div>
+</div>
+<script>
+function toggleMethod() {
+  const m = document.getElementById('method').value;
+  document.getElementById('lmpDiv').style.display = m === 'lmp' ? 'block' : 'none';
+  document.getElementById('conceptionDiv').style.display = m === 'conception' ? 'block' : 'none';
+}
+function calculate() {
+  const method = document.getElementById('method').value;
+  let dueDate;
+  const today = new Date();
+  if (method === 'lmp') {
+    const lmp = new Date(document.getElementById('lmpDate').value);
+    const cycle = parseInt(document.getElementById('cycleLen').value) || 28;
+    if (isNaN(lmp.getTime())) { alert('Enter your LMP date.'); return; }
+    dueDate = new Date(lmp.getTime() + (280 + (cycle - 28)) * 24 * 60 * 60 * 1000);
+  } else {
+    const conception = new Date(document.getElementById('conceptionDate').value);
+    if (isNaN(conception.getTime())) { alert('Enter conception date.'); return; }
+    dueDate = new Date(conception.getTime() + 266 * 24 * 60 * 60 * 1000);
+  }
+  const options = { year: 'numeric', month: 'long', day: 'numeric' };
+  const daysFromToday = Math.floor((dueDate - today) / (1000 * 60 * 60 * 24));
+  const weeksAlong = method === 'lmp' ? Math.floor((today - new Date(document.getElementById('lmpDate').value)) / (1000 * 60 * 60 * 24 * 7)) : null;
+  document.getElementById('dueDate').textContent = dueDate.toLocaleDateString('en-US', options);
+  document.getElementById('weeksAlong').textContent = daysFromToday > 0 ? `${daysFromToday} days from today` : 'Past due date';
+  if (weeksAlong !== null) {
+    let tri = weeksAlong <= 13 ? 'First trimester' : weeksAlong <= 27 ? 'Second trimester' : 'Third trimester';
+    document.getElementById('trimester').textContent = `Currently week ${weeksAlong} — ${tri}`;
+  }
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>

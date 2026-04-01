@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basal Metabolic Rate Calculator | VitalCalcs</title>
+<meta name="description" content="Calculate your BMR using the Mifflin-St Jeor equation and find your total daily energy expenditure.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/basal-metabolic-rate-calculator.html">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+  header { background: #0D9488; padding: 16px 24px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle { color: #64748b; margin-bottom: 32px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  label { display: block; font-weight: 500; margin-bottom: 6px; margin-top: 16px; }
+  input, select { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  button { margin-top: 24px; width: 100%; background: #0D9488; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0f766e; }
+  .result { display: none; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .result h2 { font-size: 1.1rem; color: #0D9488; margin-bottom: 8px; }
+  .big { font-size: 2.5rem; font-weight: 700; color: #0D9488; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th { background: #e6fffa; color: #0D9488; padding: 8px 12px; text-align: left; font-size: 0.9rem; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+  .info { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .info h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+  .info p { color: #475569; line-height: 1.6; margin-bottom: 8px; }
+  .disclaimer { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><a href="/index.html">💚 VitalCalcs</a></header>
+<div class="container">
+  <h1>Basal Metabolic Rate Calculator</h1>
+  <p class="subtitle">Find out how many calories your body burns at rest — and how many you need each day.</p>
+  <div class="card">
+    <label>Sex</label>
+    <select id="sex">
+      <option value="male">Male</option>
+      <option value="female">Female</option>
+    </select>
+    <label>Age (years)</label>
+    <input type="number" id="age" placeholder="e.g. 30">
+    <label>Weight</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="weight" placeholder="Weight" style="flex:2">
+      <select id="wUnit" style="flex:1">
+        <option value="kg">kg</option>
+        <option value="lb">lb</option>
+      </select>
+    </div>
+    <label>Height</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="height" placeholder="Height" style="flex:2">
+      <select id="hUnit" style="flex:1">
+        <option value="cm">cm</option>
+        <option value="in">in</option>
+      </select>
+    </div>
+    <button onclick="calculate()">Calculate BMR</button>
+    <div class="result" id="result">
+      <h2>Your Basal Metabolic Rate</h2>
+      <div class="big" id="bmrVal"></div>
+      <p style="color:#64748b;margin-top:4px;">calories/day at rest</p>
+      <table style="margin-top:16px">
+        <thead><tr><th>Activity Level</th><th>Daily Calories (TDEE)</th></tr></thead>
+        <tbody id="tdeeTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="info">
+    <h2>What Is BMR?</h2>
+    <p>Your basal metabolic rate is the number of calories your body needs to maintain basic functions while completely at rest — breathing, circulation, cell production.</p>
+    <p>The Mifflin-St Jeor equation is the most accurate formula for estimating BMR. Multiply by an activity factor to get your total daily energy expenditure (TDEE).</p>
+    <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+  </div>
+</div>
+<script>
+function calculate() {
+  const sex = document.getElementById('sex').value;
+  const age = parseInt(document.getElementById('age').value);
+  let w = parseFloat(document.getElementById('weight').value);
+  let h = parseFloat(document.getElementById('height').value);
+  const wUnit = document.getElementById('wUnit').value;
+  const hUnit = document.getElementById('hUnit').value;
+  if (!age || !w || !h) { alert('Please fill in all fields.'); return; }
+  if (wUnit === 'lb') w = w * 0.453592;
+  if (hUnit === 'in') h = h * 2.54;
+  let bmr;
+  if (sex === 'male') bmr = 10 * w + 6.25 * h - 5 * age + 5;
+  else bmr = 10 * w + 6.25 * h - 5 * age - 161;
+  const levels = [
+    ['Sedentary (little or no exercise)', 1.2],
+    ['Lightly active (1 to 3 days/week)', 1.375],
+    ['Moderately active (3 to 5 days/week)', 1.55],
+    ['Very active (6 to 7 days/week)', 1.725],
+    ['Extra active (very hard exercise or physical job)', 1.9],
+  ];
+  document.getElementById('bmrVal').textContent = Math.round(bmr);
+  const tbody = document.getElementById('tdeeTable');
+  tbody.innerHTML = '';
+  levels.forEach(([label, factor]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${label}</td><td>${Math.round(bmr * factor)} kcal</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>

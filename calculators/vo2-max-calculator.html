@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VO2 Max Calculator — Aerobic Fitness Estimator | VitalCalcs</title>
+  <meta name="description" content="Estimate your VO2 max aerobic fitness level using your resting heart rate or a simple run test.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/vo2-max-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab { padding: 8px 18px; border-radius: 8px; border: 1.5px solid #ccfbf1; font-size: 0.875rem; font-weight: 600; cursor: pointer; background: white; color: #0D9488; }
+    .tab.active { background: #0D9488; color: white; border-color: #0D9488; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-highlight { background: #0D9488; color: white; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px; }
+    .result-highlight .val { font-size: 3rem; font-weight: 800; }
+    .result-highlight .unit { font-size: 0.85rem; opacity: 0.8; }
+    .result-highlight .category { font-size: 1.1rem; font-weight: 700; margin-top: 6px; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › VO2 Max Calculator</nav>
+</header>
+<div class="container">
+  <h1>VO2 Max Calculator</h1>
+  <p class="subtitle">Estimate your aerobic fitness capacity using heart rate or run time.</p>
+
+  <div class="calc-card">
+    <div class="tab-row">
+      <button class="tab active" onclick="setMethod('hr')">Heart Rate Method</button>
+      <button class="tab" onclick="setMethod('run')">1.5 Mile Run Test</button>
+    </div>
+
+    <div id="hr-fields">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="age-hr" placeholder="e.g. 30" min="10" max="100">
+        </div>
+        <div class="form-group">
+          <label>Resting heart rate (bpm)</label>
+          <input type="number" id="rhr" placeholder="e.g. 60" min="30" max="120">
+        </div>
+        <div class="form-group">
+          <label>Sex</label>
+          <select id="sex-hr">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="run-fields" style="display:none">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>1.5 mile run time (minutes)</label>
+          <input type="number" id="run-time" placeholder="e.g. 12" min="5" max="30" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Age (years)</label>
+          <input type="number" id="age-run" placeholder="e.g. 30" min="10" max="100">
+        </div>
+        <div class="form-group">
+          <label>Sex</label>
+          <select id="sex-run">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Estimate VO2 Max</button>
+
+    <div class="results" id="results">
+      <div class="result-highlight">
+        <div class="val" id="vo2-val">—</div>
+        <div class="unit">mL/kg/min</div>
+        <div class="category" id="vo2-cat">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What is VO2 max?</h2>
+    <p>VO2 max is the maximum rate at which your body can consume oxygen during intense exercise. It is the gold standard measure of cardiovascular fitness. Higher values indicate a more efficient aerobic system.</p>
+    <h2>What are average VO2 max values?</h2>
+    <p>For men aged 30–39, average is around 41–44 mL/kg/min. For women of the same age, average is around 33–36 mL/kg/min. Elite endurance athletes often exceed 70 mL/kg/min.</p>
+    <h2>How to improve VO2 max</h2>
+    <p>High-intensity interval training (HIIT) and sustained aerobic exercise are the most effective ways to increase VO2 max. Improvements are typically seen within 8–12 weeks of consistent training.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for general informational purposes only. It is not a substitute for professional medical advice.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+<script>
+  let method = 'hr';
+
+  function setMethod(m) {
+    method = m;
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && m === 'hr') || (i === 1 && m === 'run')));
+    document.getElementById('hr-fields').style.display = m === 'hr' ? '' : 'none';
+    document.getElementById('run-fields').style.display = m === 'run' ? '' : 'none';
+  }
+
+  function classify(v, sex) {
+    // General classification for adults
+    if (sex === 'male') {
+      if (v >= 55) return 'Superior';
+      if (v >= 50) return 'Excellent';
+      if (v >= 44) return 'Good';
+      if (v >= 38) return 'Fair';
+      if (v >= 35) return 'Poor';
+      return 'Very Poor';
+    } else {
+      if (v >= 49) return 'Superior';
+      if (v >= 44) return 'Excellent';
+      if (v >= 38) return 'Good';
+      if (v >= 32) return 'Fair';
+      if (v >= 28) return 'Poor';
+      return 'Very Poor';
+    }
+  }
+
+  function calculate() {
+    let vo2;
+    let sex;
+
+    if (method === 'hr') {
+      const age = parseFloat(document.getElementById('age-hr').value);
+      const rhr = parseFloat(document.getElementById('rhr').value);
+      sex = document.getElementById('sex-hr').value;
+      if (!age || !rhr) return;
+      // Uth-Sorensen-Overgaard-Pedersen formula
+      const maxHR = 220 - age;
+      vo2 = 15 * (maxHR / rhr);
+    } else {
+      const time = parseFloat(document.getElementById('run-time').value);
+      const age = parseFloat(document.getElementById('age-run').value);
+      sex = document.getElementById('sex-run').value;
+      if (!time || !age) return;
+      // George et al. 1.5 mile run formula
+      vo2 = 88.02 - (0.1656 * 70) - (2.76 * time) + (3.716 * (sex === 'male' ? 1 : 0));
+    }
+
+    document.getElementById('vo2-val').textContent = vo2.toFixed(1);
+    document.getElementById('vo2-cat').textContent = classify(vo2, sex);
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

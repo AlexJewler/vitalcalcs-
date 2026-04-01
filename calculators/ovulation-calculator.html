@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ovulation Calculator — Fertile Window | VitalCalcs</title>
+  <meta name="description" content="Find your ovulation date and fertile window based on your cycle length. Plan or track your most fertile days.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/ovulation-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus { outline: none; border-color: #0D9488; background: white; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-highlight { background: #0D9488; color: white; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px; }
+    .result-highlight .val { font-size: 1.8rem; font-weight: 800; }
+    .result-highlight .label { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+    .result-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ccfbf1; font-size: 0.9rem; }
+    .result-row:last-child { border-bottom: none; }
+    .result-row .rkey { font-weight: 600; }
+    .fertile-banner { background: #ccfbf1; border-radius: 10px; padding: 16px; margin-bottom: 16px; text-align: center; }
+    .fertile-banner .range { font-size: 1.1rem; font-weight: 700; color: #0D9488; }
+    .fertile-banner .label { font-size: 0.85rem; color: #0f766e; margin-top: 4px; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Ovulation Calculator</nav>
+</header>
+<div class="container">
+  <h1>Ovulation Calculator</h1>
+  <p class="subtitle">Find your fertile window and most likely ovulation date.</p>
+
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>First day of last period</label>
+        <input type="date" id="lmp">
+      </div>
+      <div class="form-group">
+        <label>Average cycle length (days)</label>
+        <input type="number" id="cycle" value="28" min="21" max="45">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate Fertile Window</button>
+
+    <div class="results" id="results">
+      <div class="result-highlight">
+        <div class="val" id="ovulation-date">—</div>
+        <div class="label">Estimated Ovulation Date</div>
+      </div>
+      <div class="fertile-banner">
+        <div class="range" id="fertile-range">—</div>
+        <div class="label">Your fertile window (6 days)</div>
+      </div>
+      <div class="result-row"><span class="rkey">Next period expected</span><span id="next-period">—</span></div>
+      <div class="result-row"><span class="rkey">Days until ovulation</span><span id="days-until">—</span></div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>How ovulation is calculated</h2>
+    <p>Ovulation typically occurs 14 days before the next expected period. For a 28-day cycle that means day 14. For longer or shorter cycles, this shifts accordingly.</p>
+    <h2>The fertile window</h2>
+    <p>Sperm can survive in the reproductive tract for up to 5 days. An egg lives roughly 24 hours after release. Combined, your fertile window spans about 6 days: the 5 days before ovulation and the day of ovulation itself.</p>
+    <h2>Important to know</h2>
+    <p>Cycle lengths vary month to month. This calculator provides an estimate based on average cycle length and is most useful for people with regular cycles.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for general informational purposes only. It is not a substitute for professional medical advice.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+<script>
+  function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+  function fmt(d) { return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+  function fmtShort(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+
+  function calculate() {
+    const lmpVal = document.getElementById('lmp').value;
+    const cycle = parseInt(document.getElementById('cycle').value) || 28;
+    if (!lmpVal) return;
+
+    const lmp = new Date(lmpVal);
+    const ovulation = addDays(lmp, cycle - 14);
+    const fertileStart = addDays(ovulation, -5);
+    const fertileEnd = ovulation;
+    const nextPeriod = addDays(lmp, cycle);
+    const today = new Date();
+    const daysUntil = Math.ceil((ovulation - today) / 86400000);
+
+    document.getElementById('ovulation-date').textContent = fmt(ovulation);
+    document.getElementById('fertile-range').textContent = fmtShort(fertileStart) + ' – ' + fmtShort(fertileEnd);
+    document.getElementById('next-period').textContent = fmt(nextPeriod);
+    document.getElementById('days-until').textContent = daysUntil > 0 ? daysUntil + ' days' : daysUntil === 0 ? 'Today' : Math.abs(daysUntil) + ' days ago';
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

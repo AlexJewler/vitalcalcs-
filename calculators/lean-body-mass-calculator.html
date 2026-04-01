@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean Body Mass Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate your lean body mass using the Boer formula. Know how much of your weight is muscle, bone, and organs.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/lean-body-mass-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>Lean Body Mass Calculator</h1>
+  <p class="subtitle">Find out how much of your weight is lean mass — muscle, bone, water, and organs.</p>
+  <div class="card">
+    <label for="gender">Sex</label>
+    <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+    <label for="weight">Weight</label>
+    <input type="number" id="weight" placeholder="e.g. 180" min="50" max="500">
+    <label for="unit">Unit</label>
+    <select id="unit"><option value="lbs">lbs</option><option value="kg">kg</option></select>
+    <label for="height">Height (cm)</label>
+    <input type="number" id="height" placeholder="e.g. 175" min="100" max="250">
+    <button onclick="calculate()">Calculate LBM</button>
+    <div class="result" id="result">
+      <h3>Your Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+      <p id="r3"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">What is lean body mass?</h2>
+    <p>Lean body mass is your total weight minus your body fat. It includes your muscles, bones, organs, skin, and water. Knowing your LBM helps you set more accurate fitness and nutrition goals.</p>
+    <br>
+    <p>This calculator uses the Boer formula, which is widely used in clinical settings. For most people it is accurate to within a few pounds of measured lean mass.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function calculate(){
+  const gender=document.getElementById('gender').value;
+  const unit=document.getElementById('unit').value;
+  let weight=parseFloat(document.getElementById('weight').value);
+  const height=parseFloat(document.getElementById('height').value);
+  if(!weight||!height){alert('Please fill in all fields.');return;}
+  if(unit==='lbs') weight=weight*0.453592;
+  let lbm;
+  if(gender==='male') lbm=0.407*weight+0.267*height-19.2;
+  else lbm=0.252*weight+0.473*height-48.3;
+  const lbmLbs=(lbm*2.20462).toFixed(1);
+  const fatMass=(weight-lbm).toFixed(1);
+  const fatMassLbs=(fatMass*2.20462).toFixed(1);
+  const fatPct=((fatMass/weight)*100).toFixed(1);
+  document.getElementById('r1').textContent='Lean Body Mass: '+lbm.toFixed(1)+' kg ('+lbmLbs+' lbs)';
+  document.getElementById('r2').textContent='Fat Mass: '+fatMass+' kg ('+fatMassLbs+' lbs)';
+  document.getElementById('r3').textContent='Estimated Body Fat: '+fatPct+'%';
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

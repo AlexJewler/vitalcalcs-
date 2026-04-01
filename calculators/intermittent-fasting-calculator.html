@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intermittent Fasting Calculator — Fasting Window | VitalCalcs</title>
+  <meta name="description" content="Calculate your intermittent fasting eating and fasting windows for 16:8, 18:6, 20:4, and other protocols.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/intermittent-fasting-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .window-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .window-card { border-radius: 12px; padding: 20px; text-align: center; }
+    .window-card.eating { background: #0D9488; color: white; }
+    .window-card.fasting { background: #134e4a; color: white; }
+    .window-card .title { font-size: 0.85rem; opacity: 0.85; margin-bottom: 8px; }
+    .window-card .time { font-size: 1.4rem; font-weight: 800; }
+    .window-card .hours { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
+    .result-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #ccfbf1; font-size: 0.9rem; }
+    .result-row:last-child { border-bottom: none; }
+    .result-row .rkey { font-weight: 600; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } .window-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Intermittent Fasting Calculator</nav>
+</header>
+<div class="container">
+  <h1>Intermittent Fasting Calculator</h1>
+  <p class="subtitle">Set your eating window and fasting schedule in seconds.</p>
+
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Fasting protocol</label>
+        <select id="protocol">
+          <option value="16">16:8 (fast 16h, eat 8h)</option>
+          <option value="18">18:6 (fast 18h, eat 6h)</option>
+          <option value="20">20:4 (fast 20h, eat 4h)</option>
+          <option value="14">14:10 (fast 14h, eat 10h)</option>
+          <option value="12">12:12 (fast 12h, eat 12h)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Wake-up time</label>
+        <input type="time" id="wake-time" value="07:00">
+      </div>
+      <div class="form-group">
+        <label>Eating window start preference</label>
+        <select id="start-pref">
+          <option value="wake">Right after waking</option>
+          <option value="1h">1 hour after waking</option>
+          <option value="2h" selected>2 hours after waking</option>
+          <option value="3h">3 hours after waking</option>
+          <option value="custom">Custom time</option>
+        </select>
+      </div>
+      <div class="form-group" id="custom-start-group" style="display:none">
+        <label>Custom eating window start</label>
+        <input type="time" id="custom-start" value="12:00">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate My Fasting Schedule</button>
+
+    <div class="results" id="results">
+      <div class="window-grid">
+        <div class="window-card eating">
+          <div class="title">Eating Window</div>
+          <div class="time" id="eat-window">—</div>
+          <div class="hours" id="eat-hours"></div>
+        </div>
+        <div class="window-card fasting">
+          <div class="title">Fasting Window</div>
+          <div class="time" id="fast-window">—</div>
+          <div class="hours" id="fast-hours"></div>
+        </div>
+      </div>
+      <div class="result-row"><span class="rkey">First meal (break fast)</span><span id="first-meal">—</span></div>
+      <div class="result-row"><span class="rkey">Last meal (cut-off)</span><span id="last-meal">—</span></div>
+      <div class="result-row"><span class="rkey">Fast begins again</span><span id="fast-starts">—</span></div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What is intermittent fasting?</h2>
+    <p>Intermittent fasting is an eating pattern that alternates between periods of eating and fasting. It does not specify which foods to eat but rather when to eat them.</p>
+    <h2>Popular protocols</h2>
+    <p>The 16:8 method is the most common: fast for 16 hours and eat within an 8-hour window. The 18:6 and 20:4 protocols are more restrictive and may be used for greater calorie control. The 12:12 method is a gentle starting point.</p>
+    <h2>Who should be cautious</h2>
+    <p>Intermittent fasting is not recommended for pregnant or breastfeeding individuals, people with a history of eating disorders, or those with certain medical conditions. Always check with a doctor first.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for general informational purposes only. It is not a substitute for professional medical advice.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+<script>
+  document.getElementById('start-pref').addEventListener('change', function() {
+    document.getElementById('custom-start-group').style.display = this.value === 'custom' ? '' : 'none';
+  });
+
+  function fmtTime(date) {
+    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+
+  function addMinutes(timeStr, mins) {
+    const [h, m] = timeStr.split(':').map(Number);
+    const d = new Date();
+    d.setHours(h, m + mins, 0, 0);
+    return d;
+  }
+
+  function calculate() {
+    const protocol = parseInt(document.getElementById('protocol').value);
+    const wake = document.getElementById('wake-time').value;
+    const pref = document.getElementById('start-pref').value;
+    if (!wake) return;
+
+    let startMins = 0;
+    if (pref === '1h') startMins = 60;
+    else if (pref === '2h') startMins = 120;
+    else if (pref === '3h') startMins = 180;
+    else if (pref === 'custom') {
+      const custom = document.getElementById('custom-start').value;
+      if (!custom) return;
+      const [wh, wm] = wake.split(':').map(Number);
+      const [ch, cm] = custom.split(':').map(Number);
+      startMins = (ch * 60 + cm) - (wh * 60 + wm);
+      if (startMins < 0) startMins += 1440;
+    }
+
+    const eatStart = addMinutes(wake, startMins);
+    const eatHours = 24 - protocol;
+    const eatEnd = addMinutes(wake, startMins + eatHours * 60);
+    const fastEnd = addMinutes(wake, startMins + 24 * 60);
+
+    document.getElementById('eat-window').textContent = fmtTime(eatStart) + ' – ' + fmtTime(eatEnd);
+    document.getElementById('eat-hours').textContent = eatHours + ' hours';
+    document.getElementById('fast-window').textContent = fmtTime(eatEnd) + ' – ' + fmtTime(eatStart);
+    document.getElementById('fast-hours').textContent = protocol + ' hours';
+    document.getElementById('first-meal').textContent = fmtTime(eatStart);
+    document.getElementById('last-meal').textContent = fmtTime(eatEnd);
+    document.getElementById('fast-starts').textContent = fmtTime(eatEnd);
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

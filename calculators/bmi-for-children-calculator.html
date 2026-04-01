@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI for Children Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate BMI for children ages 2 to 19 and see how it compares to CDC growth chart percentiles.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/bmi-for-children-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>BMI for Children Calculator</h1>
+  <p class="subtitle">Calculate BMI for children ages 2 to 19 and see their weight category based on CDC guidelines.</p>
+  <div class="card">
+    <label for="age">Child's Age (years)</label>
+    <input type="number" id="age" placeholder="e.g. 10" min="2" max="19">
+    <label for="gender">Sex</label>
+    <select id="gender"><option value="male">Male</option><option value="female">Female</option></select>
+    <label for="weight">Weight (lbs)</label>
+    <input type="number" id="weight" placeholder="e.g. 85" min="20" max="300">
+    <label for="heightFt">Height</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem">
+      <input type="number" id="heightFt" placeholder="Feet (e.g. 4)" min="1" max="7">
+      <input type="number" id="heightIn" placeholder="Inches (e.g. 8)" min="0" max="11">
+    </div>
+    <button onclick="calculate()">Calculate BMI</button>
+    <div class="result" id="result">
+      <h3>Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+      <p id="r3"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">BMI categories for children</h2>
+    <p>Unlike adults, healthy BMI for children depends on age and sex. The CDC uses growth charts to assign BMI-for-age percentiles.</p>
+    <br>
+    <p>Below 5th percentile is considered underweight. 5th to 84th is healthy weight. 85th to 94th is overweight. 95th and above is obese. Always discuss results with your child's pediatrician.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function calculate(){
+  const age=parseFloat(document.getElementById('age').value);
+  const weight=parseFloat(document.getElementById('weight').value);
+  const ft=parseFloat(document.getElementById('heightFt').value)||0;
+  const inches=parseFloat(document.getElementById('heightIn').value)||0;
+  if(!age||!weight||(!ft&&!inches)){alert('Please fill in all fields.');return;}
+  const totalInches=ft*12+inches;
+  const heightM=totalInches*0.0254;
+  const weightKg=weight*0.453592;
+  const bmi=(weightKg/(heightM*heightM)).toFixed(1);
+  let category='',note='';
+  const bmiN=parseFloat(bmi);
+  if(age>=2&&age<=5){
+    if(bmiN<14) category='Underweight (below 5th percentile estimate)';
+    else if(bmiN<17) category='Healthy Weight';
+    else if(bmiN<18.5) category='Overweight';
+    else category='Obese';
+  } else if(age>5&&age<=10){
+    if(bmiN<14.5) category='Underweight';
+    else if(bmiN<19) category='Healthy Weight';
+    else if(bmiN<21) category='Overweight';
+    else category='Obese';
+  } else {
+    if(bmiN<16) category='Underweight';
+    else if(bmiN<22) category='Healthy Weight';
+    else if(bmiN<25) category='Overweight';
+    else category='Obese';
+  }
+  note='For accurate percentile ranking, a pediatrician will use official CDC growth charts.';
+  document.getElementById('r1').textContent='BMI: '+bmi;
+  document.getElementById('r2').textContent='Category (approximate): '+category;
+  document.getElementById('r3').textContent=note;
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

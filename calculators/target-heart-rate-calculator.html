@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Target Heart Rate Calculator | VitalCalcs</title>
+<meta name="description" content="Find your target heart rate zones for fat burning, cardio, and peak performance based on your age and fitness.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/target-heart-rate-calculator.html">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+  header { background: #0D9488; padding: 16px 24px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle { color: #64748b; margin-bottom: 32px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  label { display: block; font-weight: 500; margin-bottom: 6px; margin-top: 16px; }
+  input { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  input:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  button { margin-top: 24px; width: 100%; background: #0D9488; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0f766e; }
+  .result { display: none; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .result h2 { font-size: 1.1rem; color: #0D9488; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #e6fffa; color: #0D9488; padding: 10px 12px; text-align: left; font-size: 0.9rem; }
+  td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+  .maxhr { font-size: 1.3rem; font-weight: 700; color: #0D9488; margin-bottom: 12px; }
+  .info { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .info h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+  .info p { color: #475569; line-height: 1.6; margin-bottom: 8px; }
+  .disclaimer { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><a href="/index.html">💚 VitalCalcs</a></header>
+<div class="container">
+  <h1>Target Heart Rate Calculator</h1>
+  <p class="subtitle">Find the right heart rate zones for your workout goals.</p>
+  <div class="card">
+    <label>Age (years)</label>
+    <input type="number" id="age" placeholder="e.g. 35">
+    <label>Resting Heart Rate (bpm) — optional, improves accuracy</label>
+    <input type="number" id="rhr" placeholder="e.g. 65">
+    <button onclick="calculate()">Calculate Zones</button>
+    <div class="result" id="result">
+      <h2>Your Heart Rate Zones</h2>
+      <p class="maxhr" id="maxHR"></p>
+      <table>
+        <thead><tr><th>Zone</th><th>Goal</th><th>BPM Range</th></tr></thead>
+        <tbody id="zoneTable"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="info">
+    <h2>How to Use Heart Rate Zones</h2>
+    <p>Zone 1 (50 to 60%) is light activity and warm-up. Zone 2 (60 to 70%) is fat burning and endurance base. Zone 3 (70 to 80%) is aerobic fitness. Zone 4 (80 to 90%) is high-intensity cardio. Zone 5 (90 to 100%) is max effort and speed work.</p>
+    <p>When you enter your resting heart rate, the calculator uses the Karvonen formula for more personalized zones.</p>
+    <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+  </div>
+</div>
+<script>
+function calculate() {
+  const age = parseInt(document.getElementById('age').value);
+  const rhr = parseInt(document.getElementById('rhr').value) || 0;
+  if (!age) { alert('Please enter your age.'); return; }
+  const maxHR = 220 - age;
+  const zones = [
+    ['Zone 1', 'Light / Warm-up', 0.50, 0.60],
+    ['Zone 2', 'Fat Burn / Base', 0.60, 0.70],
+    ['Zone 3', 'Aerobic / Cardio', 0.70, 0.80],
+    ['Zone 4', 'High Intensity', 0.80, 0.90],
+    ['Zone 5', 'Max Effort', 0.90, 1.00],
+  ];
+  document.getElementById('maxHR').textContent = `Max Heart Rate: ${maxHR} bpm`;
+  const tbody = document.getElementById('zoneTable');
+  tbody.innerHTML = '';
+  zones.forEach(([zone, goal, lo, hi]) => {
+    let low, high;
+    if (rhr > 0) {
+      low = Math.round((maxHR - rhr) * lo + rhr);
+      high = Math.round((maxHR - rhr) * hi + rhr);
+    } else {
+      low = Math.round(maxHR * lo);
+      high = Math.round(maxHR * hi);
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${zone}</td><td>${goal}</td><td>${low} to ${high}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>

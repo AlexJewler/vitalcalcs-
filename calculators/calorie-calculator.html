@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calorie Calculator — Daily Calorie Needs (TDEE) | VitalCalcs</title>
+  <meta name="description" content="Calculate your daily calorie needs (TDEE) for weight loss, maintenance, or muscle gain. Free calorie calculator using the Mifflin-St Jeor formula.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/calorie-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .form-group.full { grid-column: 1 / -1; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .result-box { background: #f0fdfa; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #ccfbf1; }
+    .result-box.main { background: #0D9488; color: white; border-color: #0D9488; }
+    .result-box .val { font-size: 1.6rem; font-weight: 800; }
+    .result-box .lbl { font-size: 0.75rem; margin-top: 4px; opacity: 0.8; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } .result-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Calorie Calculator</nav>
+</header>
+<div class="container">
+  <h1>Calorie Calculator (TDEE)</h1>
+  <p class="subtitle">Find out how many calories you need each day based on your stats, activity level, and goal.</p>
+
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="age" value="30" min="15" max="100">
+      </div>
+      <div class="form-group">
+        <label>Sex</label>
+        <select id="sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Height (cm)</label>
+        <input type="number" id="height" value="170" min="100" max="250">
+      </div>
+      <div class="form-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" value="70" min="20" max="300">
+      </div>
+      <div class="form-group full">
+        <label>Activity Level</label>
+        <select id="activity">
+          <option value="1.2">Sedentary — little or no exercise</option>
+          <option value="1.375">Lightly active — light exercise 1 to 3 days per week</option>
+          <option value="1.55" selected>Moderately active — moderate exercise 3 to 5 days per week</option>
+          <option value="1.725">Very active — hard exercise 6 to 7 days per week</option>
+          <option value="1.9">Extra active — very hard exercise or physical job</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Goal</label>
+        <select id="goal">
+          <option value="-500">Lose weight (500 cal deficit)</option>
+          <option value="-250">Lose weight slowly (250 cal deficit)</option>
+          <option value="0" selected>Maintain weight</option>
+          <option value="250">Gain weight slowly (250 cal surplus)</option>
+          <option value="500">Gain weight (500 cal surplus)</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate My Calories</button>
+
+    <div class="results" id="results">
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="val" id="bmr-val">—</div>
+          <div class="lbl">BMR (calories at rest)</div>
+        </div>
+        <div class="result-box main">
+          <div class="val" id="tdee-val">—</div>
+          <div class="lbl">TDEE (maintenance)</div>
+        </div>
+        <div class="result-box">
+          <div class="val" id="goal-val">—</div>
+          <div class="lbl">Goal calories</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What is TDEE?</h2>
+    <p>TDEE stands for Total Daily Energy Expenditure. It's the total number of calories your body burns in a day, accounting for your base metabolism and physical activity. Eating at your TDEE maintains your current weight.</p>
+
+    <h2>How this calculator works</h2>
+    <p>We use the Mifflin-St Jeor equation to calculate your BMR (Basal Metabolic Rate), then multiply by your activity factor to get TDEE. It's considered the most accurate formula for most people.</p>
+    <p>For males: BMR = (10 × weight in kg) + (6.25 × height in cm) minus (5 × age) + 5</p>
+    <p>For females: BMR = (10 × weight in kg) + (6.25 × height in cm) minus (5 × age) minus 161</p>
+  </div>
+
+  <div class="disclaimer">
+    Calorie needs vary significantly by individual. These numbers are estimates based on population averages. Factors like hormonal conditions, medications, and individual metabolism are not captured in this formula.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; Not medical advice.
+</footer>
+
+<script>
+  function calculate() {
+    const age = parseFloat(document.getElementById('age').value);
+    const sex = document.getElementById('sex').value;
+    const height = parseFloat(document.getElementById('height').value);
+    const weight = parseFloat(document.getElementById('weight').value);
+    const activity = parseFloat(document.getElementById('activity').value);
+    const goal = parseFloat(document.getElementById('goal').value);
+
+    if (!age || !height || !weight) return;
+
+    let bmr;
+    if (sex === 'male') {
+      bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+    } else {
+      bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+    }
+
+    const tdee = Math.round(bmr * activity);
+    const goalCal = tdee + goal;
+
+    document.getElementById('bmr-val').textContent = Math.round(bmr).toLocaleString();
+    document.getElementById('tdee-val').textContent = tdee.toLocaleString();
+    document.getElementById('goal-val').textContent = goalCal.toLocaleString();
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

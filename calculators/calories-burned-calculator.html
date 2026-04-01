@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calories Burned Calculator — By Activity | VitalCalcs</title>
+  <meta name="description" content="Calculate how many calories you burn during exercise and daily activities. Uses MET values and your body weight for accurate estimates.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/calories-burned-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .form-group.full { grid-column: 1 / -1; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-highlight { background: #0D9488; color: white; border-radius: 14px; padding: 28px; text-align: center; }
+    .result-highlight .val { font-size: 3.5rem; font-weight: 800; }
+    .result-highlight .lbl { font-size: 1rem; opacity: 0.85; margin-top: 4px; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Calories Burned Calculator</nav>
+</header>
+<div class="container">
+  <h1>Calories Burned Calculator</h1>
+  <p class="subtitle">Estimate the calories you burn during any activity based on your weight and duration.</p>
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" value="70" min="20" max="300">
+      </div>
+      <div class="form-group">
+        <label>Duration (minutes)</label>
+        <input type="number" id="duration" value="30" min="1" max="600">
+      </div>
+      <div class="form-group full">
+        <label>Activity</label>
+        <select id="activity">
+          <option value="8.0">Running (8 km/h — moderate)</option>
+          <option value="11.0">Running (12 km/h — fast)</option>
+          <option value="3.5">Walking (5 km/h — brisk)</option>
+          <option value="7.0">Cycling (moderate)</option>
+          <option value="10.0">Cycling (vigorous)</option>
+          <option value="6.0">Swimming (moderate)</option>
+          <option value="5.0">Aerobics / group fitness</option>
+          <option value="8.0">Jump rope</option>
+          <option value="3.5">Weightlifting (moderate)</option>
+          <option value="6.0">Weightlifting (vigorous)</option>
+          <option value="4.5">Yoga</option>
+          <option value="8.0">HIIT / circuit training</option>
+          <option value="2.5">Stretching</option>
+          <option value="6.0">Basketball</option>
+          <option value="7.0">Soccer</option>
+          <option value="6.0">Tennis</option>
+          <option value="4.0">Dancing</option>
+          <option value="3.0">Housework / cleaning</option>
+          <option value="5.0">Gardening</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate Calories Burned</button>
+    <div class="results" id="results">
+      <div class="result-highlight">
+        <div class="val" id="cal-val">—</div>
+        <div class="lbl">calories burned</div>
+      </div>
+    </div>
+  </div>
+  <div class="info-section">
+    <h2>How does this work?</h2>
+    <p>This calculator uses MET values (Metabolic Equivalents of Task). Each activity has a MET value that represents how many times more energy it requires compared to sitting still. The formula is: calories = MET × weight in kg × time in hours.</p>
+    <h2>Why does body weight matter?</h2>
+    <p>Heavier bodies expend more energy to move and perform the same tasks. A 100 kg person burns roughly twice as many calories as a 50 kg person during the same activity for the same duration.</p>
+  </div>
+  <div class="disclaimer">Calorie burn estimates based on MET values are approximations. Individual variation in metabolism, fitness level, and technique can significantly affect actual calorie expenditure.</div>
+</div>
+<footer><a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; Not medical advice.</footer>
+<script>
+  function calculate() {
+    const weight = parseFloat(document.getElementById('weight').value);
+    const duration = parseFloat(document.getElementById('duration').value);
+    const met = parseFloat(document.getElementById('activity').value);
+    if (!weight || !duration) return;
+    const calories = met * weight * (duration / 60);
+    document.getElementById('cal-val').textContent = Math.round(calories).toLocaleString();
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

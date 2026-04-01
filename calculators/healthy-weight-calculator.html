@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthy Weight Calculator | VitalCalcs</title>
+<meta name="description" content="Find the healthy weight range for your height based on BMI guidelines.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/healthy-weight-calculator.html">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+  header { background: #0D9488; padding: 16px 24px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle { color: #64748b; margin-bottom: 32px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  label { display: block; font-weight: 500; margin-bottom: 6px; margin-top: 16px; }
+  input, select { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  input:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  button { margin-top: 24px; width: 100%; background: #0D9488; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0f766e; }
+  .result { display: none; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .result h2 { font-size: 1.1rem; color: #0D9488; margin-bottom: 12px; }
+  .range { font-size: 1.8rem; font-weight: 700; color: #0D9488; }
+  .row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .stat { background: #e6fffa; border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 130px; text-align: center; }
+  .stat .val { font-size: 1.1rem; font-weight: 700; color: #0D9488; }
+  .stat .lbl { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+  .current { margin-top: 14px; color: #475569; line-height: 1.6; }
+  .info { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .info h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+  .info p { color: #475569; line-height: 1.6; margin-bottom: 8px; }
+  .disclaimer { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><a href="/index.html">💚 VitalCalcs</a></header>
+<div class="container">
+  <h1>Healthy Weight Calculator</h1>
+  <p class="subtitle">Find the healthy weight range for your height — and see where you stand today.</p>
+  <div class="card">
+    <label>Height</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="height" placeholder="Height" style="flex:2">
+      <select id="hUnit" style="flex:1">
+        <option value="cm">cm</option>
+        <option value="in">in</option>
+      </select>
+    </div>
+    <label>Current Weight (optional — to see your BMI)</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="weight" placeholder="Weight" style="flex:2">
+      <select id="wUnit" style="flex:1">
+        <option value="kg">kg</option>
+        <option value="lb">lb</option>
+      </select>
+    </div>
+    <button onclick="calculate()">Calculate</button>
+    <div class="result" id="result">
+      <h2>Healthy Weight Range for Your Height</h2>
+      <div class="range" id="rangeVal"></div>
+      <div class="row" id="statsRow"></div>
+      <p class="current" id="currentBmi"></p>
+    </div>
+  </div>
+  <div class="info">
+    <h2>How This Works</h2>
+    <p>A healthy BMI range is 18.5 to 24.9. This calculator converts that to a weight range for your specific height.</p>
+    <p>BMI is a useful general guideline but does not account for muscle mass, bone density, or body composition. Athletes may have a high BMI despite being very healthy.</p>
+    <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+  </div>
+</div>
+<script>
+function calculate() {
+  let h = parseFloat(document.getElementById('height').value);
+  let w = parseFloat(document.getElementById('weight').value);
+  const hUnit = document.getElementById('hUnit').value;
+  const wUnit = document.getElementById('wUnit').value;
+  if (!h) { alert('Please enter your height.'); return; }
+  if (hUnit === 'in') h = h * 2.54;
+  const hm = h / 100;
+  const minW = (18.5 * hm * hm).toFixed(1);
+  const maxW = (24.9 * hm * hm).toFixed(1);
+  const minLb = (minW * 2.20462).toFixed(1);
+  const maxLb = (maxW * 2.20462).toFixed(1);
+  document.getElementById('rangeVal').textContent = `${minW} to ${maxW} kg`;
+  const statsRow = document.getElementById('statsRow');
+  statsRow.innerHTML = `
+    <div class="stat"><div class="val">${minW} kg / ${minLb} lb</div><div class="lbl">Minimum healthy weight</div></div>
+    <div class="stat"><div class="val">${maxW} kg / ${maxLb} lb</div><div class="lbl">Maximum healthy weight</div></div>
+  `;
+  if (w) {
+    if (wUnit === 'lb') w = w * 0.453592;
+    const bmi = (w / (hm * hm)).toFixed(1);
+    let cat;
+    if (bmi < 18.5) cat = 'Underweight';
+    else if (bmi < 25) cat = 'Healthy Weight';
+    else if (bmi < 30) cat = 'Overweight';
+    else cat = 'Obese';
+    document.getElementById('currentBmi').textContent = `Your current BMI: ${bmi} — ${cat}`;
+  }
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>

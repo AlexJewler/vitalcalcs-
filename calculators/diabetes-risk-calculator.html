@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type 2 Diabetes Risk Calculator — VitalCalcs</title>
+<meta name="description" content="Estimate your risk of developing Type 2 diabetes based on age, BMI, family history, and lifestyle factors.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/diabetes-risk-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+header nav a:hover{opacity:1}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>Type 2 Diabetes Risk Calculator</h1>
+  <p class="subtitle">A quick screening tool based on the ADA risk factors for Type 2 diabetes.</p>
+  <div class="card">
+    <label for="age">Age</label>
+    <input type="number" id="age" placeholder="e.g. 45" min="18" max="100">
+    <label for="bmi">BMI</label>
+    <input type="number" id="bmi" placeholder="e.g. 27.5" step="0.1">
+    <label for="family">Family history of diabetes?</label>
+    <select id="family"><option value="0">No</option><option value="1">Parent or sibling</option></select>
+    <label for="active">Physically active (30+ min most days)?</label>
+    <select id="active"><option value="0">Yes</option><option value="1">No</option></select>
+    <label for="htn">High blood pressure?</label>
+    <select id="htn"><option value="0">No</option><option value="1">Yes</option></select>
+    <label for="gdm">History of gestational diabetes?</label>
+    <select id="gdm"><option value="0">No</option><option value="1">Yes</option></select>
+    <button onclick="calculate()">Calculate Risk</button>
+    <div class="result" id="result">
+      <h3>Your Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">About this screening tool</h2>
+    <p>This tool uses risk factors identified by the American Diabetes Association. It is a screening estimate, not a diagnosis. If your score is high, talk to your doctor about getting a fasting glucose or HbA1c test.</p>
+    <br>
+    <p>Key modifiable risk factors include weight, physical activity, and diet. Losing even 5 to 7 percent of body weight can significantly reduce your risk.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function calculate(){
+  const age=parseFloat(document.getElementById('age').value);
+  const bmi=parseFloat(document.getElementById('bmi').value);
+  if(!age||!bmi){alert('Please enter your age and BMI.');return;}
+  let score=0;
+  if(age>=45&&age<55) score+=1;
+  else if(age>=55&&age<65) score+=2;
+  else if(age>=65) score+=3;
+  if(bmi>=25&&bmi<30) score+=1;
+  else if(bmi>=30) score+=2;
+  score+=parseInt(document.getElementById('family').value);
+  score+=parseInt(document.getElementById('active').value);
+  score+=parseInt(document.getElementById('htn').value);
+  score+=parseInt(document.getElementById('gdm').value);
+  let risk='',advice='';
+  if(score<=2){risk='Low Risk';advice='Keep up your healthy habits. Maintain a balanced diet and stay active.';}
+  else if(score<=4){risk='Moderate Risk';advice='Consider talking to your doctor about blood sugar screening. Lifestyle changes can significantly reduce your risk.';}
+  else{risk='High Risk';advice='We strongly recommend speaking with your doctor about diabetes testing and prevention strategies.';}
+  document.getElementById('r1').textContent='Risk Score: '+score+' — '+risk;
+  document.getElementById('r2').textContent=advice;
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator — Body Mass Index | VitalCalcs</title>
+  <meta name="description" content="Calculate your Body Mass Index (BMI) instantly. Free BMI calculator for adults using height and weight. See your category and what it means for your health.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/bmi-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .hint { font-size: 0.75rem; color: #5eead4; margin-top: 4px; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab { padding: 8px 18px; border-radius: 8px; border: 1.5px solid #ccfbf1; font-size: 0.875rem; font-weight: 600; cursor: pointer; background: white; color: #0D9488; }
+    .tab.active { background: #0D9488; color: white; border-color: #0D9488; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-highlight { background: #0D9488; color: white; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px; }
+    .result-highlight .val { font-size: 3rem; font-weight: 800; }
+    .result-highlight .label { font-size: 0.9rem; opacity: 0.85; margin-top: 4px; }
+    .result-highlight .category { font-size: 1.2rem; font-weight: 700; margin-top: 6px; }
+    .bmi-scale { background: #f0fdfa; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .scale-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ccfbf1; font-size: 0.875rem; }
+    .scale-row:last-child { border-bottom: none; }
+    .scale-row.active-row { font-weight: 700; color: #0D9488; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › BMI Calculator</nav>
+</header>
+<div class="container">
+  <h1>BMI Calculator</h1>
+  <p class="subtitle">Find your Body Mass Index instantly. Works for metric and imperial units.</p>
+
+  <div class="calc-card">
+    <div class="tab-row">
+      <button class="tab active" onclick="setUnit('imperial')">Imperial (lb / in)</button>
+      <button class="tab" onclick="setUnit('metric')">Metric (kg / cm)</button>
+    </div>
+
+    <div id="imperial-fields">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Height (feet)</label>
+          <input type="number" id="feet" value="5" min="1" max="8">
+        </div>
+        <div class="form-group">
+          <label>Height (inches)</label>
+          <input type="number" id="inches" value="9" min="0" max="11">
+        </div>
+        <div class="form-group">
+          <label>Weight (pounds)</label>
+          <input type="number" id="weight-lb" value="160" min="50" max="700">
+        </div>
+      </div>
+    </div>
+
+    <div id="metric-fields" style="display:none">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" id="height-cm" value="175" min="100" max="250">
+        </div>
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight-kg" value="72" min="20" max="300">
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">Calculate BMI</button>
+
+    <div class="results" id="results">
+      <div class="result-highlight">
+        <div class="val" id="bmi-val">—</div>
+        <div class="label">Your BMI</div>
+        <div class="category" id="bmi-cat">—</div>
+      </div>
+
+      <div class="bmi-scale">
+        <div class="scale-row" id="row-under"><span>Underweight</span><span>Below 18.5</span></div>
+        <div class="scale-row" id="row-normal"><span>Normal weight</span><span>18.5 – 24.9</span></div>
+        <div class="scale-row" id="row-over"><span>Overweight</span><span>25.0 – 29.9</span></div>
+        <div class="scale-row" id="row-obese1"><span>Obese (Class I)</span><span>30.0 – 34.9</span></div>
+        <div class="scale-row" id="row-obese2"><span>Obese (Class II)</span><span>35.0 – 39.9</span></div>
+        <div class="scale-row" id="row-obese3"><span>Obese (Class III)</span><span>40.0 and above</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What is BMI?</h2>
+    <p>BMI, or Body Mass Index, is a simple calculation that uses your height and weight to estimate whether you have a healthy body weight. It was developed in the 1800s by Adolphe Quetelet and remains one of the most widely used screening tools in clinical practice.</p>
+    <p>BMI does not measure body fat directly. Two people with the same BMI can have very different body compositions. Athletes, for instance, often have higher BMIs due to muscle mass.</p>
+
+    <h2>How is BMI calculated?</h2>
+    <p>The formula is: BMI = weight (kg) divided by height (m) squared. In imperial units: BMI = (weight in pounds × 703) divided by (height in inches squared).</p>
+
+    <h2>Limitations of BMI</h2>
+    <p>BMI does not account for age, sex, ethnicity, or where fat is stored in the body. It's a starting point, not a definitive health measure. Pairing BMI with waist circumference and other assessments gives a more complete picture.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for informational purposes only. BMI is a general screening tool and is not a diagnostic measure. Always speak with your doctor about what your results mean for your personal health.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+
+<script>
+  let unit = 'imperial';
+
+  function setUnit(u) {
+    unit = u;
+    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && u === 'imperial') || (i === 1 && u === 'metric')));
+    document.getElementById('imperial-fields').style.display = u === 'imperial' ? '' : 'none';
+    document.getElementById('metric-fields').style.display = u === 'metric' ? '' : 'none';
+  }
+
+  function calculate() {
+    let bmi;
+    if (unit === 'imperial') {
+      const ft = parseFloat(document.getElementById('feet').value) || 0;
+      const ins = parseFloat(document.getElementById('inches').value) || 0;
+      const totalInches = ft * 12 + ins;
+      const lbs = parseFloat(document.getElementById('weight-lb').value) || 0;
+      if (totalInches === 0 || lbs === 0) return;
+      bmi = (lbs * 703) / (totalInches * totalInches);
+    } else {
+      const cm = parseFloat(document.getElementById('height-cm').value) || 0;
+      const kg = parseFloat(document.getElementById('weight-kg').value) || 0;
+      if (cm === 0 || kg === 0) return;
+      const m = cm / 100;
+      bmi = kg / (m * m);
+    }
+
+    const bmiRound = bmi.toFixed(1);
+    document.getElementById('bmi-val').textContent = bmiRound;
+
+    let cat = '';
+    let rowId = '';
+    if (bmi < 18.5) { cat = 'Underweight'; rowId = 'row-under'; }
+    else if (bmi < 25) { cat = 'Normal Weight'; rowId = 'row-normal'; }
+    else if (bmi < 30) { cat = 'Overweight'; rowId = 'row-over'; }
+    else if (bmi < 35) { cat = 'Obese (Class I)'; rowId = 'row-obese1'; }
+    else if (bmi < 40) { cat = 'Obese (Class II)'; rowId = 'row-obese2'; }
+    else { cat = 'Obese (Class III)'; rowId = 'row-obese3'; }
+
+    document.getElementById('bmi-cat').textContent = cat;
+    document.querySelectorAll('.scale-row').forEach(r => r.classList.remove('active-row'));
+    document.getElementById(rowId).classList.add('active-row');
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

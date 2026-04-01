@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body Surface Area Calculator | VitalCalcs</title>
+<meta name="description" content="Calculate your body surface area (BSA) using the Mosteller formula. Used in medication dosing and clinical assessments.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/body-surface-area-calculator.html">
+<link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #1e293b; }
+  header { background: #0D9488; padding: 16px 24px; }
+  header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 1.2rem; }
+  .container { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle { color: #64748b; margin-bottom: 32px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  label { display: block; font-weight: 500; margin-bottom: 6px; margin-top: 16px; }
+  input, select { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  input:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  button { margin-top: 24px; width: 100%; background: #0D9488; color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  button:hover { background: #0f766e; }
+  .result { display: none; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .result h2 { font-size: 1.1rem; color: #0D9488; margin-bottom: 8px; }
+  .big { font-size: 2.5rem; font-weight: 700; color: #0D9488; }
+  .info { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .info h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+  .info p { color: #475569; line-height: 1.6; margin-bottom: 8px; }
+  .disclaimer { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><a href="/index.html">💚 VitalCalcs</a></header>
+<div class="container">
+  <h1>Body Surface Area Calculator</h1>
+  <p class="subtitle">Calculate your BSA using the Mosteller formula — commonly used in clinical drug dosing.</p>
+  <div class="card">
+    <label>Weight</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="weight" placeholder="Weight" style="flex:2">
+      <select id="wUnit" style="flex:1">
+        <option value="kg">kg</option>
+        <option value="lb">lb</option>
+      </select>
+    </div>
+    <label>Height</label>
+    <div style="display:flex;gap:10px">
+      <input type="number" id="height" placeholder="Height" style="flex:2">
+      <select id="hUnit" style="flex:1">
+        <option value="cm">cm</option>
+        <option value="in">in</option>
+      </select>
+    </div>
+    <button onclick="calculate()">Calculate BSA</button>
+    <div class="result" id="result">
+      <h2>Your BSA</h2>
+      <div class="big" id="bsaVal"></div>
+      <p style="color:#64748b;margin-top:4px;">m²</p>
+      <p id="context" style="margin-top:12px;color:#475569;line-height:1.6;"></p>
+    </div>
+  </div>
+  <div class="info">
+    <h2>What Is Body Surface Area?</h2>
+    <p>BSA measures the total surface area of the human body. It is used in medicine to calculate drug doses, especially for chemotherapy, where weight alone is not accurate enough.</p>
+    <p>The Mosteller formula is: BSA = sqrt( (height cm x weight kg) / 3600 ). The average adult BSA is approximately 1.7 to 1.9 m².</p>
+    <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+  </div>
+</div>
+<script>
+function calculate() {
+  let w = parseFloat(document.getElementById('weight').value);
+  let h = parseFloat(document.getElementById('height').value);
+  const wUnit = document.getElementById('wUnit').value;
+  const hUnit = document.getElementById('hUnit').value;
+  if (!w || !h) { alert('Please enter weight and height.'); return; }
+  if (wUnit === 'lb') w = w * 0.453592;
+  if (hUnit === 'in') h = h * 2.54;
+  const bsa = Math.sqrt((h * w) / 3600).toFixed(3);
+  document.getElementById('bsaVal').textContent = bsa;
+  const avg = 'The average adult BSA is 1.7 to 1.9 m². Your result of ' + bsa + ' m² can be used for clinical drug dosing calculations.';
+  document.getElementById('context').textContent = avg;
+  document.getElementById('result').style.display = 'block';
+}
+</script>
+</body>
+</html>

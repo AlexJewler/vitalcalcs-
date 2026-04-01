@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Macro Calculator — Macronutrient Breakdown | VitalCalcs</title>
+  <meta name="description" content="Calculate your daily macronutrient targets for protein, carbs, and fat based on your calorie goal and fitness objective.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/macro-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .form-full { grid-column: 1 / -1; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+    .macro-card { border-radius: 12px; padding: 20px; text-align: center; }
+    .macro-card.protein { background: #0D9488; color: white; }
+    .macro-card.carbs { background: #0f766e; color: white; }
+    .macro-card.fat { background: #134e4a; color: white; }
+    .macro-card .grams { font-size: 2.2rem; font-weight: 800; }
+    .macro-card .unit { font-size: 0.8rem; opacity: 0.8; }
+    .macro-card .name { font-size: 0.9rem; font-weight: 600; margin-top: 4px; }
+    .macro-card .cals { font-size: 0.8rem; opacity: 0.75; margin-top: 2px; }
+    .total-cals { background: #f0fdfa; border-radius: 10px; padding: 16px; text-align: center; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #0D9488; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } .macro-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Macro Calculator</nav>
+</header>
+<div class="container">
+  <h1>Macro Calculator</h1>
+  <p class="subtitle">Get your daily protein, carbohydrate, and fat targets based on your calorie goal.</p>
+
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Daily Calorie Goal</label>
+        <input type="number" id="calories" placeholder="e.g. 2000" min="800" max="6000">
+      </div>
+      <div class="form-group">
+        <label>Goal</label>
+        <select id="goal">
+          <option value="lose">Lose fat</option>
+          <option value="maintain" selected>Maintain weight</option>
+          <option value="gain">Build muscle</option>
+        </select>
+      </div>
+      <div class="form-group form-full">
+        <label>Activity Level</label>
+        <select id="activity">
+          <option value="sedentary">Sedentary (little or no exercise)</option>
+          <option value="light">Lightly active (1–3 days/week)</option>
+          <option value="moderate" selected>Moderately active (3–5 days/week)</option>
+          <option value="very">Very active (6–7 days/week)</option>
+          <option value="extra">Extra active (physical job + training)</option>
+        </select>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate Macros</button>
+
+    <div class="results" id="results">
+      <div class="total-cals" id="total-cals-display"></div>
+      <div class="macro-grid">
+        <div class="macro-card protein">
+          <div class="grams" id="protein-g">—</div>
+          <div class="unit">grams</div>
+          <div class="name">Protein</div>
+          <div class="cals" id="protein-cals"></div>
+        </div>
+        <div class="macro-card carbs">
+          <div class="grams" id="carbs-g">—</div>
+          <div class="unit">grams</div>
+          <div class="name">Carbohydrates</div>
+          <div class="cals" id="carbs-cals"></div>
+        </div>
+        <div class="macro-card fat">
+          <div class="grams" id="fat-g">—</div>
+          <div class="unit">grams</div>
+          <div class="name">Fat</div>
+          <div class="cals" id="fat-cals"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What are macronutrients?</h2>
+    <p>Macronutrients are the three main nutrients that provide energy: protein, carbohydrates, and fat. Protein and carbs each provide 4 calories per gram. Fat provides 9 calories per gram.</p>
+    <h2>How the split is calculated</h2>
+    <p>For fat loss, this calculator uses a higher protein ratio (35%) to preserve muscle, moderate fat (30%), and lower carbs (35%). For muscle building, carbs are higher to fuel training. Maintenance uses a balanced 30/40/30 split.</p>
+    <h2>Why macros matter</h2>
+    <p>Tracking macros gives you more control than just counting calories. It helps ensure you are getting enough protein to maintain or build muscle and enough fat for hormonal health.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for general informational purposes only. It is not a substitute for professional medical advice.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+<script>
+  function calculate() {
+    const cals = parseFloat(document.getElementById('calories').value);
+    const goal = document.getElementById('goal').value;
+    if (!cals || cals < 800) return;
+
+    let proteinPct, carbsPct, fatPct;
+    if (goal === 'lose') { proteinPct = 0.35; carbsPct = 0.35; fatPct = 0.30; }
+    else if (goal === 'gain') { proteinPct = 0.30; carbsPct = 0.45; fatPct = 0.25; }
+    else { proteinPct = 0.30; carbsPct = 0.40; fatPct = 0.30; }
+
+    const proteinCals = cals * proteinPct;
+    const carbsCals = cals * carbsPct;
+    const fatCals = cals * fatPct;
+
+    const proteinG = Math.round(proteinCals / 4);
+    const carbsG = Math.round(carbsCals / 4);
+    const fatG = Math.round(fatCals / 9);
+
+    document.getElementById('protein-g').textContent = proteinG;
+    document.getElementById('carbs-g').textContent = carbsG;
+    document.getElementById('fat-g').textContent = fatG;
+    document.getElementById('protein-cals').textContent = Math.round(proteinCals) + ' kcal';
+    document.getElementById('carbs-cals').textContent = Math.round(carbsCals) + ' kcal';
+    document.getElementById('fat-cals').textContent = Math.round(fatCals) + ' kcal';
+    document.getElementById('total-cals-display').textContent = 'Daily target: ' + Math.round(cals) + ' calories';
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

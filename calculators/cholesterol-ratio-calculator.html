@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cholesterol Ratio Calculator — VitalCalcs</title>
+<meta name="description" content="Calculate your cholesterol ratio (total to HDL) and understand your cardiovascular risk level instantly.">
+<link rel="canonical" href="https://vitalcalcs.com/calculators/cholesterol-ratio-calculator.html">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh}
+header{background:#0D9488;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+header nav a{color:#fff;text-decoration:none;font-size:.9rem;opacity:.85}
+header nav a:hover{opacity:1}
+.container{max-width:640px;margin:2rem auto;padding:0 1.5rem}
+h1{font-size:1.6rem;font-weight:700;margin-bottom:.5rem}
+.subtitle{color:#64748b;margin-bottom:2rem;font-size:.95rem}
+.card{background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:1.5rem}
+label{display:block;font-weight:500;margin-bottom:.4rem;font-size:.9rem}
+input,select{width:100%;padding:.65rem .9rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;font-family:'Inter',sans-serif;margin-bottom:1rem;background:#f8fafc}
+input:focus,select:focus{outline:none;border-color:#0D9488}
+button{width:100%;background:#0D9488;color:#fff;border:none;padding:.8rem;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer}
+button:hover{background:#0f766e}
+.result{display:none;margin-top:1.5rem;padding:1.2rem;background:#f0fdf9;border-radius:8px;border-left:4px solid #0D9488}
+.result h3{color:#0D9488;margin-bottom:.5rem}
+.result p{margin-bottom:.4rem;font-size:.95rem}
+.info{font-size:.9rem;color:#475569;line-height:1.6}
+.disclaimer{font-size:.8rem;color:#94a3b8;margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/index.html">💚 VitalCalcs</a>
+  <nav><a href="/index.html">All Calculators</a></nav>
+</header>
+<div class="container">
+  <h1>Cholesterol Ratio Calculator</h1>
+  <p class="subtitle">Find your total cholesterol to HDL ratio and see what it means for your heart health.</p>
+  <div class="card">
+    <label for="total">Total Cholesterol (mg/dL)</label>
+    <input type="number" id="total" placeholder="e.g. 200" min="100" max="400">
+    <label for="hdl">HDL Cholesterol (mg/dL)</label>
+    <input type="number" id="hdl" placeholder="e.g. 55" min="20" max="150">
+    <label for="ldl">LDL Cholesterol (mg/dL) — optional</label>
+    <input type="number" id="ldl" placeholder="e.g. 120" min="20" max="300">
+    <button onclick="calculate()">Calculate Ratio</button>
+    <div class="result" id="result">
+      <h3>Your Results</h3>
+      <p id="r1"></p>
+      <p id="r2"></p>
+      <p id="r3"></p>
+      <p id="r4"></p>
+    </div>
+  </div>
+  <div class="card info">
+    <h2 style="margin-bottom:.75rem;font-size:1.1rem">What is the cholesterol ratio?</h2>
+    <p>The total cholesterol to HDL ratio is one of the most useful numbers for estimating heart disease risk. A lower number is better. HDL is the "good" cholesterol that helps clear out LDL from your arteries.</p>
+    <br>
+    <p>Ratio below 3.5 is considered optimal. Between 3.5 and 5 is acceptable. Above 5 suggests elevated risk and is worth discussing with your doctor.</p>
+  </div>
+  <p class="disclaimer">This calculator is for general informational purposes only. It is not a substitute for professional medical advice.</p>
+</div>
+<script>
+function calculate(){
+  const total=parseFloat(document.getElementById('total').value);
+  const hdl=parseFloat(document.getElementById('hdl').value);
+  const ldl=parseFloat(document.getElementById('ldl').value);
+  if(!total||!hdl||hdl<=0){alert('Please enter total and HDL cholesterol.');return;}
+  const ratio=(total/hdl).toFixed(2);
+  let risk='';
+  if(ratio<3.5) risk='Optimal — excellent cardiovascular protection';
+  else if(ratio<5) risk='Acceptable — moderate risk, monitor regularly';
+  else risk='Elevated — consider lifestyle changes and consult your doctor';
+  document.getElementById('r1').textContent='Total / HDL Ratio: '+ratio;
+  document.getElementById('r2').textContent='Risk Level: '+risk;
+  document.getElementById('r3').textContent='HDL: '+hdl+' mg/dL (target: above 60 for best protection)';
+  document.getElementById('r4').textContent=ldl?'LDL: '+ldl+' mg/dL (optimal is below 100)':'';
+  document.getElementById('result').style.display='block';
+}
+</script>
+</body>
+</html>

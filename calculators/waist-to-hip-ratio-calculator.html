@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waist-to-Hip Ratio Calculator | VitalCalcs</title>
+  <meta name="description" content="Calculate your waist-to-hip ratio and understand your health risk based on where your body stores fat.">
+  <link rel="canonical" href="https://www.vitalcalcs.com/calculators/waist-to-hip-ratio-calculator.html">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0D9488">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f0fdfa; color: #134e4a; line-height: 1.6; }
+    header { background: #fff; border-bottom: 1px solid #ccfbf1; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; box-shadow: 0 1px 8px rgba(13,148,136,0.07); }
+    .logo { font-size: 1.3rem; font-weight: 800; color: #134e4a; text-decoration: none; }
+    .logo span { color: #0D9488; }
+    .breadcrumb { font-size: 0.82rem; color: #0D9488; }
+    .breadcrumb a { color: #0D9488; text-decoration: none; }
+    .container { max-width: 780px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #0f766e; margin-bottom: 28px; font-size: 1rem; }
+    .calc-card { background: white; border-radius: 16px; padding: 28px; border: 1px solid #ccfbf1; margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: #134e4a; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 12px 14px; border: 1.5px solid #ccfbf1; border-radius: 8px; font-size: 1rem; font-family: inherit; background: #f0fdfa; color: #134e4a; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #0D9488; background: white; }
+    .calc-btn { width: 100%; padding: 14px; background: #0D9488; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: background 0.15s; }
+    .calc-btn:hover { background: #0f766e; }
+    .results { display: none; margin-top: 28px; }
+    .results.show { display: block; }
+    .result-highlight { background: #0D9488; color: white; border-radius: 14px; padding: 24px; text-align: center; margin-bottom: 20px; }
+    .result-highlight .val { font-size: 3rem; font-weight: 800; }
+    .result-highlight .label { font-size: 0.9rem; opacity: 0.85; }
+    .result-highlight .risk { font-size: 1.2rem; font-weight: 700; margin-top: 6px; }
+    .scale-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #ccfbf1; font-size: 0.875rem; }
+    .scale-row:last-child { border-bottom: none; }
+    .scale-row.active-row { font-weight: 700; color: #0D9488; }
+    .info-section h2 { font-size: 1.15rem; font-weight: 700; margin: 28px 0 10px; }
+    .info-section p { color: #374151; font-size: 0.95rem; margin-bottom: 12px; }
+    .disclaimer { background: #f0fdfa; border-left: 4px solid #0D9488; padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #0f766e; margin-top: 32px; }
+    footer { background: #134e4a; color: #5eead4; text-align: center; padding: 24px; font-size: 0.85rem; }
+    footer a { color: #99f6e4; text-decoration: none; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Vital<span>Calcs</span></a>
+  <nav class="breadcrumb"><a href="/">Home</a> › Waist-to-Hip Ratio Calculator</nav>
+</header>
+<div class="container">
+  <h1>Waist-to-Hip Ratio Calculator</h1>
+  <p class="subtitle">Understand how your body fat distribution relates to your health risk.</p>
+
+  <div class="calc-card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Sex</label>
+        <select id="sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <select id="unit">
+          <option value="in">Inches</option>
+          <option value="cm">Centimeters</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Waist circumference</label>
+        <input type="number" id="waist" placeholder="e.g. 32" min="20" max="80" step="0.1">
+      </div>
+      <div class="form-group">
+        <label>Hip circumference</label>
+        <input type="number" id="hip" placeholder="e.g. 38" min="20" max="80" step="0.1">
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calculate()">Calculate WHR</button>
+
+    <div class="results" id="results">
+      <div class="result-highlight">
+        <div class="val" id="whr-val">—</div>
+        <div class="label">Waist-to-Hip Ratio</div>
+        <div class="risk" id="risk-level">—</div>
+      </div>
+      <div id="scale-table"></div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>What does WHR measure?</h2>
+    <p>Waist-to-hip ratio compares the circumference of your waist to that of your hips. It is used as a proxy for abdominal obesity, which is more closely linked to cardiovascular disease and type 2 diabetes than overall body weight.</p>
+    <h2>Healthy ranges</h2>
+    <p>According to the World Health Organization, a WHR above 0.90 in men and above 0.85 in women indicates abdominal obesity and is associated with substantially increased metabolic risk.</p>
+    <h2>Measuring correctly</h2>
+    <p>Measure your waist at the narrowest point, typically just above the navel. Measure your hips at the widest point around the buttocks. Stand relaxed with feet together when measuring.</p>
+  </div>
+
+  <div class="disclaimer">
+    This calculator is for general informational purposes only. It is not a substitute for professional medical advice.
+  </div>
+</div>
+<footer>
+  <a href="/">← Back to VitalCalcs</a> &nbsp;|&nbsp; VitalCalcs provides general health information only. Not medical advice.
+</footer>
+<script>
+  function calculate() {
+    const sex = document.getElementById('sex').value;
+    const waist = parseFloat(document.getElementById('waist').value);
+    const hip = parseFloat(document.getElementById('hip').value);
+    if (!waist || !hip || hip === 0) return;
+
+    const whr = (waist / hip).toFixed(2);
+
+    const maleThresholds = [
+      { label: 'Low Risk', max: 0.90 },
+      { label: 'Moderate Risk', max: 0.95 },
+      { label: 'High Risk', max: 1.00 },
+      { label: 'Very High Risk', max: Infinity },
+    ];
+    const femaleThresholds = [
+      { label: 'Low Risk', max: 0.80 },
+      { label: 'Moderate Risk', max: 0.85 },
+      { label: 'High Risk', max: 0.90 },
+      { label: 'Very High Risk', max: Infinity },
+    ];
+    const thresholds = sex === 'male' ? maleThresholds : femaleThresholds;
+
+    let risk = 'Very High Risk';
+    for (const t of thresholds) {
+      if (parseFloat(whr) <= t.max) { risk = t.label; break; }
+    }
+
+    document.getElementById('whr-val').textContent = whr;
+    document.getElementById('risk-level').textContent = risk;
+
+    const scaleData = sex === 'male'
+      ? [['Low Risk', 'Below 0.90'], ['Moderate Risk', '0.90 – 0.95'], ['High Risk', '0.95 – 1.00'], ['Very High Risk', 'Above 1.00']]
+      : [['Low Risk', 'Below 0.80'], ['Moderate Risk', '0.80 – 0.85'], ['High Risk', '0.85 – 0.90'], ['Very High Risk', 'Above 0.90']];
+
+    const table = document.getElementById('scale-table');
+    table.innerHTML = scaleData.map(([label, range]) => {
+      const active = label === risk ? ' active-row' : '';
+      return `<div class="scale-row${active}"><span>${label}</span><span>${range}</span></div>`;
+    }).join('');
+
+    document.getElementById('results').classList.add('show');
+  }
+</script>
+</body>
+</html>

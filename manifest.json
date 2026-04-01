@@ -1,0 +1,42 @@
+{
+  "name": "VitalCalcs — Free Health Calculators",
+  "short_name": "VitalCalcs",
+  "description": "Free health calculators for BMI, calories, body fat, pregnancy, sleep, heart rate, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0D9488",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "utilities"],
+  "shortcuts": [
+    {
+      "name": "BMI Calculator",
+      "url": "/calculators/bmi-calculator.html",
+      "description": "Calculate your Body Mass Index"
+    },
+    {
+      "name": "Calorie Calculator",
+      "url": "/calculators/calorie-calculator.html",
+      "description": "Find your daily calorie needs"
+    },
+    {
+      "name": "Sleep Calculator",
+      "url": "/calculators/sleep-calculator.html",
+      "description": "Find your ideal bedtime or wake time"
+    }
+  ]
+}
